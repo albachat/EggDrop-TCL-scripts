@@ -1,15 +1,14 @@
+
 #
 # Phone Number Protection
 # Channel: #albachat
 # Network: Zemra
-# Eggdrop: 1.10.2
 #
 
 set phoneban_channel "#albachat"
 set phoneban_reason "Mos publikoni numra telefoni ne publik!"
 set phoneban_time 60
 
-# Detect phone numbers
 bind pubm - * phoneban_check
 
 proc phoneban_check {nick uhost hand chan text} {
@@ -20,24 +19,19 @@ proc phoneban_check {nick uhost hand chan text} {
         return
     }
 
-    # Ignore bot owners and channel owners
-    if {[matchattr $hand n|n $chan]} {
+    # Ignore bot owners
+    if {[matchattr $hand n]} {
         return
     }
 
-    # Ignore channel operators
-    if {[isop $nick $chan]} {
-        return
-    }
-
-    # Match phone numbers with at least 8 digits
+    # Detect phone numbers
     set pattern {(^|[^0-9])(\+?[0-9][0-9 ()-]*[0-9])($|[^0-9])}
 
     if {![regexp -- $pattern $text -> before number after]} {
         return
     }
 
-    # Count actual digits
+    # Require at least 8 digits
     set digits [regexp -all {[0-9]} $number]
 
     if {$digits < 8} {
@@ -52,10 +46,10 @@ proc phoneban_check {nick uhost hand chan text} {
     # Create ban mask
     set banmask "*!${ident}@${host}"
 
-    # Apply 60-minute channel ban
+    # Ban user for 60 minutes
     newchanban $chan $banmask PhoneBan $phoneban_reason $phoneban_time
 
-    # Kick offending user
+    # Kick user
     putserv "KICK $chan $nick :$phoneban_reason"
 
     putlog "PHONEBAN: $nick banned in $chan ($banmask)"
