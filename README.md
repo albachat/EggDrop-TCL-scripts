@@ -1,215 +1,60 @@
-EggDrop TCL Scripts – AlbaChat
+# EggDrop TCL Scripts – AlbaChat
 
-A collection of custom Tcl scripts developed for Eggdrop IRC bots, providing channel management, IRC network protection, anti-flood mechanisms, automation and entertainment features.
+A collection of Tcl scripts for Eggdrop IRC bots. The scripts provide channel moderation and protection, bot administration, automation, and chat features. Each script is independent; load only the scripts you need and review their settings and permissions before enabling them.
 
-These scripts are developed and maintained for use on IRC networks, including AlbaChat.
+## Script index
 
-📂 Script Collection
-1. autodj.tcl
+| Script | Description |
+| --- | --- |
+| [`anti-command-spam.tcl`](anti-command-spam.tcl) | Tracks use of `!seen`, `!shiko`, and `!quote` in `#albachat`; warns at the configured threshold and bans after further use. It exempts users who are operators in `#ops`. |
+| [`auto-oper.tcl`](auto-oper.tcl) | Sends an IRC `OPER` command when the bot connects. Configure credentials safely before use; see the security notes below. |
+| [`autodj.tcl`](autodj.tcl) | Announces entries from a local playlist at a configured interval. Provides `!song`, `!next`, `!play`, and `!pause` commands. |
+| [`botattack.tcl`](botattack.tcl) | Checks joins to a configured channel for suspicious nick patterns and configured host masks, then applies a ban and kick. |
+| [`ircloudBAN.tcl`](ircloudBAN.tcl) | For UnrealIRCd 6.2.7.1, watches for broad IRCCloud-related SHUN, GLINE, KLINE, GZLINE, and channel-ban masks, requests their removal, and reports detections to `#ops`. |
+| [`multi-host-nick-flood.tcl`](multi-host-nick-flood.tcl) | Detects rapid nickname changes by multiple hosts in a channel and can set temporary channel modes, kick offenders, and apply temporary bans. |
+| [`multi-host-repeat.tcl`](multi-host-repeat.tcl) | Detects repeated messages from multiple hosts and can set temporary channel modes, kick offenders, and apply temporary bans. Supports configurable exemptions and ban masks. |
+| [`pubcmdflood.tcl`](pubcmdflood.tcl) | Counts public messages beginning with `!` and warns or kicks when a user exceeds the configured command limit in a time window. |
+| [`random.tcl`](random.tcl) | Periodically posts a randomly selected Albanian message addressed to a randomly selected user in the configured channel. |
+| [`revert.tcl`](revert.tcl) | In `#AlbaChat`, reverses certain unauthorized voice, half-op, and op mode additions and removes bans matching configured protected host masks. |
+| [`singlecharban.tcl`](singlecharban.tcl) | In the configured channel, detects messages or actions made up entirely of single-character lines and applies a ban and kick when the threshold is met. |
+| [`sisrv.tcl`](sisrv.tcl) | Provides public channel and bot-administration commands, including moderation, channel modes, bot lifecycle controls, and user management. Review its privilege bindings and commands carefully before loading. |
 
-Automatic DJ / Radio Control
+## Installation
 
-Provides automatic DJ functionality for IRC radio channels.
+1. Check that your Eggdrop version and IRC network support the commands and features used by the script.
+2. Download or copy the desired `.tcl` files into your Eggdrop `scripts/` directory.
+3. Review each script's configuration at the top and adjust channel names, thresholds, timers, host masks, and other settings for your network.
+4. Add a `source` line for each selected script to your Eggdrop configuration. For example:
 
-Features:
+   ```tcl
+   source scripts/anti-command-spam.tcl
+   source scripts/autodj.tcl
+   ```
 
-Displays currently playing songs.
-Allows users to interact with the radio through public commands.
-Supports:
-!song – Display the currently playing song.
-!next – Skip to the next song.
-!play – Resume playback.
-!pause – Pause playback.
-2. auto-oper.tcl
+5. Rehash or restart Eggdrop, then check the bot's logs for load errors. Test moderation scripts in a private test channel before enabling them on a live channel.
 
-Automatic IRC Operator Authentication
+Some scripts depend on the bot having channel operator status or elevated IRC server privileges. A script being loaded does not guarantee that the bot has permission to carry out its actions.
 
-Automatically authenticates the Eggdrop bot as an IRC operator when connecting to the IRC network.
+## Security and operational notes
 
-Features:
+- **`auto-oper.tcl`:** The `OPER` command currently uses literal placeholder strings in the script. Configure it for your network without committing real operator credentials to this public repository. Restrict access to any local file containing credentials.
+- **`sisrv.tcl`:** This script exposes powerful bot and channel commands. Verify the bind flags and limit access to trusted bot users; do not assume public commands are safe merely because they are in a script.
+- **Moderation scripts:** Review ban durations, masks, exempt users, and target channels. Incorrect settings can affect legitimate users or broader groups than intended.
+- **`ircloudBAN.tcl`:** This script automatically requests removal of matching broad restrictions. Confirm that behavior is appropriate for your network and operations policy before loading it.
+- Do not load multiple scripts that handle the same flood or moderation events without checking for conflicting actions.
 
-Performs automatic OPER authentication.
-Eliminates the need for manual operator login after reconnecting.
-Designed for networks where the bot requires IRC operator privileges.
+## Compatibility
 
-Security: Keep operator credentials private. Never publish passwords in a public repository.
+These scripts target Eggdrop and may rely on network-specific IRC commands, Eggdrop features, or privileges. In particular, `ircloudBAN.tcl` is written for UnrealIRCd 6.2.7.1. Test scripts against your Eggdrop and IRC server versions before production use.
 
-3. botattack.tcl
+## Contributing and support
 
-Bot and Drone Attack Protection
+Bug reports and improvements are welcome. When reporting a problem, include the script name, Eggdrop version, IRC server software/version, and relevant log output. Remove passwords, host details, and other sensitive information before sharing logs.
 
-Provides channel protection against suspicious bot and drone attacks.
+## License
 
-Features:
+No license file is currently listed in the repository. Contact the repository maintainer for permission and licensing information before redistributing these scripts.
 
-Detects suspicious nickname patterns.
-Identifies potential automated join attacks.
-Helps protect channels against coordinated bot activity.
-4. multi-host-repeat.tcl
+## Repository
 
-Multi-Host Repeated Message Protection
-
-Advanced flood detection and protection against repeated messages originating from multiple hosts.
-
-Features:
-
-Monitors repeated message activity.
-Detects coordinated multi-host repetition.
-Helps prevent distributed spam and channel flooding.
-5. multi-host-nick-flood.tcl
-
-Multi-Host Nick Flood Protection
-
-Protects IRC channels against nickname flooding originating from multiple hosts.
-
-Features:
-
-Monitors suspicious nickname activity.
-Detects multi-host nickname floods.
-Helps prevent channel disruption caused by coordinated nick changes and joins.
-6. random.tcl
-
-Random User Interaction
-
-Sends random public messages to randomly selected users in #AlbaChat.
-
-Features:
-
-Selects random users.
-Sends public messages automatically.
-Designed for channel entertainment and interaction.
-7. revert.tcl
-
-Channel Mode and Host Protection
-
-Protects specified user hosts against unauthorized channel mode changes.
-
-Features:
-
-Protects configured hosts from being banned.
-Detects unauthorized voice (+v) changes.
-Detects unauthorized half-operator (+h) changes.
-Detects unauthorized operator (+o) changes.
-Reverses unauthorized changes when they are not performed by authorized users.
-8. singlecharban.tcl
-
-Multiline Single-Character Spam Protection
-
-Protects #AlbaChat against multiline messages and action lines containing single-character spam.
-
-Features:
-
-Detects suspicious multiline single-character messages.
-Detects single-character action-line spam.
-Automatically applies bans when the bot has the required IRC operator privileges.
-9. pubcmdflood.tcl
-
-Public Command Flood Protection
-
-Protects channels against users repeatedly triggering public bot commands.
-
-Features:
-
-Monitors public command usage.
-Detects excessive command activity.
-Helps prevent command spam and channel flooding.
-10. ircloudBAN.tcl
-
-IRCCloud Shared-Hostname Protection
-
-Automatically detects and removes overly broad restrictions targeting shared IRCCloud hostnames.
-
-Designed for UnrealIRCd 6.2.7.1.
-
-Monitors:
-
-SHUN
-GLINE
-KLINE
-GZLINE
-Channel bans (+b)
-
-Features:
-
-Detects broad IRCCloud hostname restrictions.
-Does not require the affected IRCCloud user to be online.
-Removes matching broad restrictions.
-Reports detected restrictions, original masks, operators, durations and reasons to #ops.
-Uses IRC color formatting for readable operational notifications.
-Monitors server-side TKL notices without requiring JSON-RPC.
-
-Important: This script removes broad hostname restrictions. It does not automatically determine or generate an ident-specific replacement when the affected user is offline.
-
-⚙️ Installation
-Requirements
-Eggdrop IRC bot.
-Tcl support.
-IRC network connection.
-Appropriate IRC privileges for scripts that perform channel or network moderation.
-
-Some scripts require additional permissions depending on their functionality.
-
-Installing a script
-Download the desired .tcl file.
-Upload it into your Eggdrop scripts/ directory.
-Open your Eggdrop configuration file.
-Add the appropriate source command.
-
-For example, to load ircloudBAN.tcl:
-
-tcl
-source scripts/ircloudBAN.tcl
-
-
-To load multiple scripts, add a separate source command for each:
-
-tcl
-source scripts/autodj.tcl
-source scripts/auto-oper.tcl
-source scripts/botattack.tcl
-source scripts/multi-host-repeat.tcl
-source scripts/multi-host-nick-flood.tcl
-source scripts/random.tcl
-source scripts/revert.tcl
-source scripts/singlecharban.tcl
-source scripts/pubcmdflood.tcl
-source scripts/ircloudBAN.tcl
-
-Save your configuration.
-Restart Eggdrop or use .rehash from the partyline.
-
-Note: Only load scripts you actually need. Review their configuration options before enabling them.
-
-🔒 Security and Configuration
-Review each script before loading it.
-Never publish IRC operator passwords, API credentials or other private information.
-Ensure Eggdrop has only the permissions required by the scripts you enable.
-Test moderation scripts in a test channel before deploying them on production channels.
-Check the script's header and configuration variables for channel names, thresholds and other settings.
-📌 Compatibility
-
-Scripts are developed for Eggdrop IRC bots.
-
-Individual scripts may have different requirements depending on the IRC network and IRC server software.
-
-The ircloudBAN.tcl script is specifically developed for UnrealIRCd 6.2.7.1.
-
-🤝 Contributions
-
-Suggestions, bug reports and improvements are welcome.
-
-If you encounter a problem, please include:
-
-The script name.
-Eggdrop version.
-IRC server software and version.
-Relevant partyline errors or debug output.
-📜 License
-
-See the repository's LICENSE file for licensing and usage conditions.
-
-🌐 Repository
-
-GitHub: https://github.com/albachat/EggDrop-TCL-scripts
-
-Maintained by AlbaChat.
+[albachat/EggDrop-TCL-scripts](https://github.com/albachat/EggDrop-TCL-scripts) · Maintained by AlbaChat.
